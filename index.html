@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>গণভোট ও সংস্কার ফলাফল</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .vote-card { background: #fff; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; margin-top: 15px; }
+        .btn { padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; color: white; }
+        .yes { background-color: #27ae60; }
+        .no { background-color: #e74c3c; }
+        #stats { margin-top: 20px; text-align: left; font-size: 14px; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="vote-card">
+    <h2>গণভোট</h2>
+    <input type="text" id="phone" placeholder="মোবাইল নম্বর (১১ ডিজিট)" required>
+    <select id="gender">
+        <option value="">আপনার লিঙ্গ নির্বাচন করুন</option>
+        <option value="ছেলে">ছেলে</option>
+        <option value="মেয়ে">মেয়ে</option>
+    </select>
+    
+    <div class="btn-group">
+        <button class="btn yes" onclick="castVote('হ্যাঁ')">হ্যাঁ</button>
+        <button class="btn no" onclick="castVote('না')">না</button>
+    </div>
+    
+    <div id="result"></div>
+    <div id="stats"></div>
+</div>
+
+<script>
+    function castVote(choice) {
+        const phone = document.getElementById('phone').value;
+        const gender = document.getElementById('gender').value;
+        const resultDiv = document.getElementById('result');
+
+        if (phone.length < 11 || isNaN(phone) || !gender) {
+            resultDiv.innerHTML = '<b style="color:red">সব তথ্য সঠিকভাবে দিন।</b>';
+            return;
+        }
+
+        let votes = JSON.parse(localStorage.getItem('userVotes') || '[]');
+        votes.push({ phone, choice, gender });
+        localStorage.setItem('userVotes', JSON.stringify(votes));
+
+        updateStats(votes);
+        resultDiv.innerHTML = `<b style="color:#27ae60">ধন্যবাদ! আপনার ভোট গৃহীত হয়েছে।</b>`;
+    }
+
+    function updateStats(votes) {
+        let yes = votes.filter(v => v.choice === 'হ্যাঁ').length;
+        let no = votes.filter(v => v.choice === 'না').length;
+        let total = votes.length;
+        let boys = votes.filter(v => v.gender === 'ছেলে').length;
+        let girls = votes.filter(v => v.gender === 'মেয়ে').length;
+        
+        let yesPercent = ((yes / total) * 100).toFixed(1);
+        let noPercent = ((no / total) * 100).toFixed(1);
+
+        document.getElementById('stats').innerHTML = `
+            <p>মোট ভোট: ${total}</p>
+            <p>হ্যাঁ: ${yes} জন (${yesPercent}%)</p>
+            <p>না: ${no} জন (${noPercent}%)</p>
+            <p>ছেলে ভোটার: ${boys} জন</p>
+            <p>মেয়ে ভোটার: ${girls} জন</p>
+        `;
+    }
+
+    // পেজ লোড হলে পুরনো পরিসংখ্যান দেখাবে
+    window.onload = () => updateStats(JSON.parse(localStorage.getItem('userVotes') || '[]'));
+</script>
+
+</body>
+</html>
